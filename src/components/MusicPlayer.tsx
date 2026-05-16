@@ -1,37 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, SkipForward, SkipBack, Disc, Volume2, Waves } from 'lucide-react';
 
-const TRACKS = [
-  {
-    id: 1,
-    title: 'Neon Odyssey (AI Gen)',
-    artist: 'Neural Synth',
-    // Realistic dummy tracks available freely on the web
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-  },
-  {
-    id: 2,
-    title: 'Cyber Drift (AI Gen)',
-    artist: 'DeepMind DJ',
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-  },
-  {
-    id: 3,
-    title: 'Glitch Protocol (AI Gen)',
-    artist: 'T-800 Beats',
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
-  },
-];
+interface MusicPlayerProps {
+  track: { title: string; artist: string; url: string; };
+  isPlaying: boolean;
+  togglePlay: () => void;
+  nextTrack: () => void;
+  prevTrack: () => void;
+}
 
-export default function MusicPlayer() {
-  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+export default function MusicPlayer({ track, isPlaying, togglePlay, nextTrack, prevTrack }: MusicPlayerProps) {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const currentTrack = TRACKS[currentTrackIndex];
 
   useEffect(() => {
     if (audioRef.current) {
@@ -41,21 +23,7 @@ export default function MusicPlayer() {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, currentTrackIndex]);
-
-  const togglePlay = () => {
-    setIsPlaying(!isPlaying);
-  };
-
-  const nextTrack = () => {
-    setCurrentTrackIndex((prev) => (prev + 1) % TRACKS.length);
-    setIsPlaying(true);
-  };
-
-  const prevTrack = () => {
-    setCurrentTrackIndex((prev) => (prev - 1 + TRACKS.length) % TRACKS.length);
-    setIsPlaying(true);
-  };
+  }, [isPlaying, track.url]);
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
@@ -82,7 +50,7 @@ export default function MusicPlayer() {
       {/* Hidden Audio Element */}
       <audio
         ref={audioRef}
-        src={currentTrack.url}
+        src={track.url}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleTrackEnd}
         onLoadedMetadata={handleTimeUpdate}
@@ -104,10 +72,10 @@ export default function MusicPlayer() {
                {[1,2,3,4,5].map((bar) => (
                  <div
                    key={bar}
-                   className="w-3 bg-cyan-400 rounded-sm shadow-[0_0_10px_#06b6d4]"
+                   className="w-3 bg-cyan-400 rounded-sm shadow-[0_0_10px_#06b6d4] transition-all"
                    style={{
-                     height: `${Math.random() * 80 + 20}%`,
-                     animation: `pulse ${0.5 + Math.random()}s infinite alternate`
+                     height: `${30 + bar * 10}%`,
+                     animation: `pulse ${0.5 + bar * 0.1}s infinite alternate`
                    }}
                  />
                ))}
@@ -116,8 +84,8 @@ export default function MusicPlayer() {
         </div>
         
         {/* Track Title */}
-        <h2 className="text-xl sm:text-2xl font-bold truncate text-white">{currentTrack.title}</h2>
-        <p className="text-cyan-500 text-sm font-medium">{currentTrack.artist}</p>
+        <h2 className="text-xl sm:text-2xl font-bold truncate text-white">{track.title}</h2>
+        <p className="text-cyan-500 text-sm font-medium">{track.artist}</p>
       </div>
 
       <div className="space-y-6 pt-4 z-10 w-full mt-auto">
