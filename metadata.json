@@ -1,0 +1,6 @@
+{
+  "name": "Neon Serpent Flow",
+  "description": "A dark neon stylized retro Snake game with a built-in AI music player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
